@@ -211,7 +211,7 @@ class SmtpAdapterTest extends TestCase
         $adapter = new SmtpAdapter($this->config);
         $envelop = (new Envelop())
             ->to('test@example.com')
-            ->from('Sender Name', 'sender@example.com')
+            ->from('sender@example.com', 'Sender Name')
             ->subject('Test')
             ->message('Test message');
 

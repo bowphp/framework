@@ -103,6 +103,13 @@ class SmtpAdapter implements MailAdapterInterface
     private bool $connected = false;
 
     /**
+     * Sender used when the envelope does not define one, as [address, name]
+     *
+     * @var array|null
+     */
+    private ?array $defaultFrom = null;
+
+    /**
      * SmtpAdapter Constructor
      *
      * @param array $config SMTP configuration array
@@ -156,6 +163,16 @@ class SmtpAdapter implements MailAdapterInterface
         $this->tls = (bool) ($config['tls'] ?? false);
         $this->timeout = (int) $config['timeout'];
         $this->port = (int) $config['port'];
+
+        $from = $config['from'] ?? null;
+
+        if (is_string($from) && $from !== '') {
+            $this->defaultFrom = [$from, null];
+        } elseif (is_array($from) && !empty($from['address'])) {
+            $this->defaultFrom = [$from['address'], $from['name'] ?? null];
+        } elseif ($this->username !== null && filter_var($this->username, FILTER_VALIDATE_EMAIL)) {
+            $this->defaultFrom = [$this->username, null];
+        }
     }
 
     /**
@@ -189,6 +206,7 @@ class SmtpAdapter implements MailAdapterInterface
     {
         try {
             $this->validateEnvelop($envelop);
+            $this->defineSender($envelop);
             $this->performSecurityChecks($envelop);
             $this->connect();
             $this->sendMailTransaction($envelop);
@@ -217,6 +235,28 @@ class SmtpAdapter implements MailAdapterInterface
         if ($envelop->getMessage() === null || $envelop->getMessage() === '') {
             throw new MailException('No message content specified');
         }
+    }
+
+    /**
+     * Use the configured sender when the envelope has none: a message
+     * without a From header is rejected or classified as spam.
+     *
+     * @param Envelop $envelop
+     * @throws SmtpException
+     */
+    private function defineSender(Envelop $envelop): void
+    {
+        if ($envelop->getFromAddress() !== null) {
+            return;
+        }
+
+        if ($this->defaultFrom === null) {
+            throw new SmtpException('No sender email address specified');
+        }
+
+        [$address, $name] = $this->defaultFrom;
+
+        $envelop->from($address, $name);
     }
 
     /**
@@ -268,30 +308,38 @@ class SmtpAdapter implements MailAdapterInterface
      */
     private function sendMailFrom(Envelop $envelop): void
     {
-        $from = $envelop->getFrom();
+        // The envelope sender is aligned on From (SPF/DMARC), unless a
+        // Return-Path asks for bounces to go elsewhere
+        $email = $envelop->getReturnPath() ?? $envelop->getFromAddress();
 
-        if ($from !== null) {
-            // Extract email address from "Name <email>" format if present
-            $email = $this->extractEmailAddress($from);
-            $this->executeCommand('MAIL FROM: <' . $email . '>', self::SMTP_OK);
-        } elseif ($this->username !== null) {
-            $this->executeCommand('MAIL FROM: <' . $this->username . '>', self::SMTP_OK);
-        } else {
+        if ($email === null) {
             throw new SmtpException('No sender email address specified');
         }
+
+        $this->executeCommand('MAIL FROM:<' . $email . '>', self::SMTP_OK);
     }
 
     /**
-     * Send RCPT TO commands for all recipients
+     * Send RCPT TO commands for all recipients: To, Cc and Bcc, each once
      *
      * @param Envelop $envelop
      * @throws SmtpException
      */
     private function sendRecipients(Envelop $envelop): void
     {
-        foreach ($envelop->getTo() as $recipient) {
-            $to = $this->formatRecipient($recipient);
-            $this->executeCommand('RCPT TO: ' . $to, self::SMTP_OK);
+        $recipients = array_merge($envelop->getTo(), $envelop->getCc(), $envelop->getBcc());
+        $sent = [];
+
+        foreach ($recipients as $recipient) {
+            $key = strtolower($recipient[1]);
+
+            if (isset($sent[$key])) {
+                continue;
+            }
+
+            $sent[$key] = true;
+
+            $this->executeCommand('RCPT TO:' . $this->formatRecipient($recipient), [self::SMTP_OK, 251]);
         }
     }
 
@@ -309,23 +357,6 @@ class SmtpAdapter implements MailAdapterInterface
     }
 
     /**
-     * Extract email address from a string that may contain "Name <email>" format
-     *
-     * @param string $address Email address possibly with display name
-     * @return string Pure email address
-     */
-    private function extractEmailAddress(string $address): string
-    {
-        // If the address contains angle brackets, extract the email
-        if (preg_match('/<(.+?)>/', $address, $matches)) {
-            return $matches[1];
-        }
-
-        // Otherwise, return the address as-is (assuming it's already a pure email)
-        return $address;
-    }
-
-    /**
      * Send email data (headers and body)
      *
      * @param Envelop $envelop
@@ -333,8 +364,6 @@ class SmtpAdapter implements MailAdapterInterface
      */
     private function sendData(Envelop $envelop): void
     {
-        $envelop->setDefaultHeader();
-
         $this->executeCommand('DATA', self::SMTP_DATA_START);
 
         $data = $this->buildEmailData($envelop);
@@ -346,16 +375,21 @@ class SmtpAdapter implements MailAdapterInterface
     /**
      * Build complete email data string
      *
+     * Lines starting with a dot are doubled (RFC 5321 4.5.2) so that the
+     * server does not read them as the end of the data.
+     *
      * @param Envelop $envelop
      * @return string Complete email data with headers and body
      */
     private function buildEmailData(Envelop $envelop): string
     {
-        $data = 'Subject: ' . $envelop->getSubject() . Envelop::END;
-        $data .= $envelop->compileHeaders();
-        $data .= 'Content-Type: ' . $envelop->getType() . '; charset=' . $envelop->getCharset() . Envelop::END;
-        $data .= 'Content-Transfer-Encoding: 8bit' . Envelop::END;
-        $data .= Envelop::END . $envelop->getMessage() . Envelop::END;
+        $data = $envelop->compile();
+
+        $data = (string) preg_replace('/^\./m', '..', $data);
+
+        if (!str_ends_with($data, Envelop::END)) {
+            $data .= Envelop::END;
+        }
 
         return $data;
     }
