@@ -14,7 +14,7 @@
         "php": "^8.1",
         "bowphp/tintin": "^3.0",
         "filp/whoops": "^2.1",
-        "nesbot/carbon": "3.8.4",
+        "nesbot/carbon": "^3.15.2",
         "psy/psysh": "v0.12.*",
         "fakerphp/faker": "^1.20",
         "neitanod/forceutf8": "^2.0",
@@ -37,7 +37,7 @@
         "bowphp/policier": "^3.0",
         "mockery/mockery": "^1.5",
         "spatie/phpunit-snapshot-assertions": "^4.2",
-        "predis/predis": "^2.1",
+        "predis/predis": "^3.8.2",
         "twilio/sdk": "^8.3",
         "bowphp/slack-webhook": "^1.0"
     },
