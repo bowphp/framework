@@ -12,7 +12,7 @@ return [
         'hostname' => 'localhost',
         'username' => 'test@test.dev',
         'password' => null,
-        'port' => 1025,
+        'port' => 1026,
         'tls' => false,
         'ssl' => false,
         'timeout' => 150,

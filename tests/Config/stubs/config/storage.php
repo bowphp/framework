@@ -49,7 +49,7 @@ return [
             'version' => 'latest',
             // MinIO configuration. Defaults target the local docker-compose
             // MinIO service; override via env for a real AWS S3 endpoint.
-            'endpoint' => app_env('AWS_ENDPOINT') ?: 'http://127.0.0.1:9000',
+            'endpoint' => app_env('AWS_ENDPOINT') ?: 'http://127.0.0.1:9010',
             'use_path_style_endpoint' => true, // Set to true for MinIO
         ]
     ],

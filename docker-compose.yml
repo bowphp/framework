@@ -72,7 +72,7 @@ services:
         image: mailhog/mailhog
         restart: unless-stopped
         ports:
-            - "1025:1025"
+            - "1026:1025"
             - "1080:1080"
         networks:
             - bowphp_network
@@ -86,7 +86,7 @@ services:
         image: schickling/beanstalkd
         restart: unless-stopped
         ports:
-            - "11300:11300"
+            - "11310:11300"
         networks:
             - bowphp_network
         healthcheck:
@@ -154,8 +154,8 @@ services:
         image: bitnamilegacy/minio:latest
         restart: unless-stopped
         ports:
-            - "9000:9000"
-            - "9001:9001"
+            - "9010:9000"
+            - "9011:9001"
         environment:
             MINIO_ROOT_USER: minioadmin
             MINIO_ROOT_PASSWORD: minioadmin
