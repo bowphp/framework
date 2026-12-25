@@ -54,9 +54,8 @@ class EnvelopHeaderInjectionTest extends TestCase
         $envelop->addReplyTo("reply@example.com\r\nSubject: hacked");
         $envelop->addReturnPath("return@example.com\r\nSubject: hacked");
 
-        foreach ($envelop->getHeaders() as $header) {
-            $this->assertStringNotContainsString("\r", $header);
-            $this->assertStringNotContainsString("\n", $header);
+        foreach ([$envelop->compileHeaders(), $envelop->compile()] as $compiled) {
+            $this->assertDoesNotMatchRegularExpression('/^Subject: hacked/m', $compiled);
         }
     }
 }

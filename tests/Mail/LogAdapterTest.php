@@ -351,8 +351,8 @@ class LogAdapterTest extends TestCase
         $files = glob($this->testLogPath . '/*.eml');
         $content = file_get_contents($files[0]);
 
-        // Note: There's a typo in Envelop.php - it uses 'Replay-To' instead of 'Reply-To'
-        $this->assertStringContainsString('Replay-To:', $content);
+        $this->assertStringContainsString('Reply-To:', $content);
+        $this->assertStringNotContainsString('Replay-To:', $content);
         $this->assertStringContainsString('reply@example.com', $content);
     }
 

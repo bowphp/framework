@@ -83,12 +83,7 @@ class NativeAdapter implements MailAdapterInterface
             }
         }
 
-        $envelop->setDefaultHeader();
-
-        $headers = $envelop->compileHeaders();
-
-        $headers .= 'Content-Type: ' . $envelop->getType() . '; charset=' . $envelop->getCharset() . Envelop::END;
-        $headers .= 'Content-Transfer-Encoding: 8bit' . Envelop::END;
+        $headers = $envelop->compileHeaders() . $envelop->compileContentHeaders();
 
         // Send email use the php native function
         $status = $this->executeNativeMail($envelop, $headers);
@@ -119,7 +114,7 @@ class NativeAdapter implements MailAdapterInterface
         }
 
         // Send email use the php native function
-        $status = @mail($to, $envelop->getSubject(), $envelop->getMessage(), $headers);
+        $status = @mail($to, $envelop->getEncodedSubject(), $envelop->compileBody(), rtrim($headers));
 
         return (bool) $status;
     }

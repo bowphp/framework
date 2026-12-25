@@ -218,7 +218,7 @@ class MailServiceTest extends \PHPUnit\Framework\TestCase
 
         $headers = $envelop->compileHeaders();
         $this->assertIsString($headers);
-        $this->assertStringContainsString('Mime-Version', $headers);
+        $this->assertStringContainsStringIgnoringCase('Mime-Version', $headers);
     }
 
     public function test_envelop_set_message_with_type()

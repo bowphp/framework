@@ -42,8 +42,7 @@ class LogAdapter implements MailAdapterInterface
         $filename = date('Y-m-d_H-i-s') . '_' . Str::random(6) . '.eml';
         $filepath = $this->path . '/' . $filename;
 
-        $content = "Date: " . date('r') . "\n";
-        $content .= $envelop->compileHeaders();
+        $content = $envelop->compileHeaders();
 
         $recipients = array_map(fn($to) => $to[0] ? "{$to[0]} <{$to[1]}>" : $to[1], $envelop->getTo());
 
