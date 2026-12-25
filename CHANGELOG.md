@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 5.4.17 - 2026-12-25
+
+### What's Changed
+
+* Database: stop leaking query state between statements on a model by @papac in https://github.com/bowphp/framework/pull/436
+* Update CHANGELOG by @papac in https://github.com/bowphp/framework/pull/437
+* Composer and test services: unblock CI and run tests next to other stacks by @papac in https://github.com/bowphp/framework/pull/440
+* Mail: send complete, standard messages over SMTP so they stop landing in spam by @papac in https://github.com/bowphp/framework/pull/439
+
+**Full Changelog**: https://github.com/bowphp/framework/compare/5.4.16...5.4.17
+
 ## 5.4.16 - 2026-10-17
 
 ### What's Changed
@@ -29,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### What's Changed
 
 * Update CHANGELOG by @papac in https://github.com/bowphp/framework/pull/428
-* fix(queue): Return value must be of type Bow\Queue\QueueTask, __PHP_Incomplete_Class returned by @papac in https://github.com/bowphp/framework/pull/429
+* fix(queue): Return value must be of type Bow\\Queue\\QueueTask, __PHP_Incomplete_Class returned by @papac in https://github.com/bowphp/framework/pull/429
 
 **Full Changelog**: https://github.com/bowphp/framework/compare/5.4.12...5.4.13
 
@@ -286,7 +297,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Full Changelog**: https://github.com/bowphp/framework/compare/5.2.2...5.2.3
 
-## [Unreleased]
+## \[Unreleased\]
 
 ### Added
 
@@ -506,13 +517,13 @@ Release **5.0.2**
 
 ## 5.0.0 - 2023-05-10
 
-- [Add] Convert the project from PHP7 to PHP8
-- [Add] Multi connection for storage system
-- [Fix] Fixes migrations errors [#176](https://github.com/bowphp/framework/pull/176)
-- [Fix] Fixes the column size [#165](https://github.com/bowphp/framework/pull/165)
-- [Fix] Add the fallback on old request method [#170](https://github.com/bowphp/framework/pull/170)
-- [Fix] Define the default value on migration [#162](https://github.com/bowphp/framework/pull/162)
-- [Change] Refactoring http request [#194](https://github.com/bowphp/framework/pull/194)
-- [Add] Add ability to identify the incomming request by id [#195](https://github.com/bowphp/framework/pull/195)
-- [Remove] Remove the helpers ftp, s3
-- [Add] Add `storage_service` helper for load any storage services
+- \[Add\] Convert the project from PHP7 to PHP8
+- \[Add\] Multi connection for storage system
+- \[Fix\] Fixes migrations errors [#176](https://github.com/bowphp/framework/pull/176)
+- \[Fix\] Fixes the column size [#165](https://github.com/bowphp/framework/pull/165)
+- \[Fix\] Add the fallback on old request method [#170](https://github.com/bowphp/framework/pull/170)
+- \[Fix\] Define the default value on migration [#162](https://github.com/bowphp/framework/pull/162)
+- \[Change\] Refactoring http request [#194](https://github.com/bowphp/framework/pull/194)
+- \[Add\] Add ability to identify the incomming request by id [#195](https://github.com/bowphp/framework/pull/195)
+- \[Remove\] Remove the helpers ftp, s3
+- \[Add\] Add `storage_service` helper for load any storage services
