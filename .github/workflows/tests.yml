@@ -58,7 +58,7 @@ jobs:
         run: |
           echo "Waiting for the public 'tests' bucket on MinIO..."
           for i in {1..30}; do
-            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9000/tests/)" = "200" ]; then
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9010/tests/)" = "200" ]; then
               echo "MinIO bucket is ready!"
               break
             fi
@@ -77,6 +77,17 @@ jobs:
 
       - name: Copy the php ini config
         run: sudo cp php.dist.ini php.ini
+
+      # No lcobucci/jwt release fixing PKSA-gxrx-sxdy-684f supports PHP 8.1, and
+      # Composer refuses to install an affected version. It is only reached
+      # through bowphp/policier, a dev dependency, so the PHP 8.1 job ignores
+      # this one advisory; newer PHP versions install the fixed release.
+      - name: Allow the lcobucci/jwt advisory on PHP 8.1
+        if: matrix.php == '8.1'
+        run: |
+          php -r '$c = json_decode(file_get_contents("composer.json"), true);
+            $c["config"]["policy"]["advisories"]["ignore-id"] = ["PKSA-gxrx-sxdy-684f"];
+            file_put_contents("composer.json", json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));'
 
       - name: Install dependencies
         run: sudo composer update --prefer-dist --no-interaction
