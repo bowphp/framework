@@ -7,6 +7,7 @@ namespace Bow\Configuration;
 use ArrayAccess;
 use Bow\Container\Capsule;
 use Bow\Support\Arraydotify;
+use Bow\Support\Env;
 use Bow\Session\SessionConfiguration;
 use Bow\Configuration\EnvConfiguration;
 use Bow\Application\Exception\ApplicationException;
@@ -210,6 +211,8 @@ class Loader implements ArrayAccess
         // Load the env configuration first
         $this->createConfiguration(EnvConfiguration::class, $container);
 
+        $this->ensureAppKey();
+
         // Load the .env or .env.json file
         $this->loadConfigFiles();
 
@@ -229,6 +232,24 @@ class Loader implements ArrayAccess
         $this->booted = true;
 
         return $this;
+    }
+
+    /**
+     * The application key is the one mandatory environment value
+     *
+     * @return void
+     * @throws ApplicationException
+     */
+    private function ensureAppKey(): void
+    {
+        $key = Env::getInstance()->get('APP_KEY');
+
+        if (is_null($key) || $key === '' || $key === false) {
+            throw new ApplicationException(
+                'The application key is missing: set APP_KEY in your environment '
+                . '(.env.json or .env), or run `php bow generate:key` to create it.'
+            );
+        }
     }
 
     /**

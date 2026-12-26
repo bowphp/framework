@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bow\Support;
 
 use ErrorException;
+use JsonException;
 
 /**
  * Class Env
@@ -41,18 +42,23 @@ class Env
     /**
      * Env constructor.
      *
-     * @throws
+     * Every file is optional: a missing or empty file adds nothing. A `.json`
+     * file holds a JSON object, any other file `KEY=VALUE` lines (dotenv).
+     * When a key appears in several files, the first file wins.
+     *
+     * @param  string|array|null $filenames
+     * @throws ErrorException
      */
-    public function __construct(?string $filename = null)
+    public function __construct(string|array|null $filenames = null)
     {
         if ($this->isLoaded()) {
             return;
         }
 
-        if ($filename === null || !file_exists($filename)) {
-            $this->envs = [];
-        } else {
-            $this->envs = json_decode(file_get_contents($filename), true, 512, JSON_THROW_ON_ERROR);
+        $this->envs = [];
+
+        foreach (array_reverse((array) $filenames) as $filename) {
+            $this->envs = array_replace($this->envs, $this->parseFile($filename));
         }
 
         $this->envs = $this->bindVariables($this->envs);
@@ -62,29 +68,98 @@ class Env
             putenv($key . '=' . json_encode($value));
         }
 
-        if (json_last_error() == JSON_ERROR_SYNTAX) {
-            throw new ErrorException(json_last_error_msg());
-        }
-
-        if (json_last_error() == JSON_ERROR_INVALID_PROPERTY_NAME) {
-            throw new ErrorException('Check environment file json syntax (.env.json)');
-        }
-
-        if (json_last_error() != JSON_ERROR_NONE) {
-            throw new ErrorException(json_last_error_msg());
-        }
-
         static::$loaded = true;
     }
 
     /**
-     * Load env file
+     * Read one environment file
      *
      * @param  ?string $filename
+     * @return array
+     * @throws ErrorException
+     */
+    private function parseFile(?string $filename): array
+    {
+        if ($filename === null || !is_file($filename)) {
+            return [];
+        }
+
+        $contents = file_get_contents($filename);
+
+        if (trim($contents) === '') {
+            return [];
+        }
+
+        if (str_ends_with($filename, '.json')) {
+            try {
+                $envs = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new ErrorException(sprintf(
+                    'Check environment file json syntax (%s): %s',
+                    basename($filename),
+                    $exception->getMessage()
+                ));
+            }
+
+            if (!is_array($envs)) {
+                throw new ErrorException(
+                    sprintf('The environment file %s must hold a JSON object', basename($filename))
+                );
+            }
+
+            return $envs;
+        }
+
+        return $this->parseDotenv($contents);
+    }
+
+    /**
+     * Parse `KEY=VALUE` lines: blank lines and `#` comments are skipped, an
+     * `export ` prefix is allowed, double quotes understand \n, \t, \" and
+     * \\, single quotes are literal, and an unquoted value ends at ` #`.
+     *
+     * @param  string $contents
+     * @return array
+     */
+    private function parseDotenv(string $contents): array
+    {
+        $envs = [];
+
+        foreach (preg_split('/\R/', $contents) as $line) {
+            $line = trim($line);
+
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+
+            if (!preg_match('/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(.*)$/', $line, $matches)) {
+                continue;
+            }
+
+            [, $key, $value] = $matches;
+
+            if (preg_match('/^"((?:[^"\\\\]|\\\\.)*)"/', $value, $quoted)) {
+                $value = strtr($quoted[1], ['\\n' => "\n", '\\t' => "\t", '\\"' => '"', '\\\\' => '\\']);
+            } elseif (preg_match("/^'([^']*)'/", $value, $quoted)) {
+                $value = $quoted[1];
+            } else {
+                $value = trim(preg_replace('/\s+#.*$/', '', $value));
+            }
+
+            $envs[$key] = $value;
+        }
+
+        return $envs;
+    }
+
+    /**
+     * Load the environment files
+     *
+     * @param  string|array|null $filename One file or a list, first wins
      * @return void
      * @throws
      */
-    public static function configure(?string $filename = null): void
+    public static function configure(string|array|null $filename = null): void
     {
         if (static::$instance !== null) {
             return;
