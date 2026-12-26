@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 5.5.0 - 2026-12-26
+
+### Highlights
+
+- **`.env` files**: next to `.env.json`, Bow now loads a plain dotenv `.env`. Both are optional, and `.env.json` wins on conflicts.
+- **`php bow generate:key`** runs without booting the app, generates a 32-byte random key, and writes it to `.env.json`, or to `.env` when that is your only env file.
+
+### Upgrade notes
+
+- **PHP 8.2 or later is required.** Projects on PHP 8.1 stay on 5.4.x.
+- **`APP_KEY` is required at boot.** If your application has none, booting fails with a message telling you to run `php bow generate:key`.
+
+### What's Changed
+
+* Require PHP 8.2 or later by @papac in https://github.com/bowphp/framework/pull/441
+* Load .env files and require APP_KEY at boot by @papac in https://github.com/bowphp/framework/pull/442
+
+**Full Changelog**: https://github.com/bowphp/framework/compare/5.4.17...5.5.0
+
 ## 5.4.16 - 2026-10-17
 
 ### What's Changed
@@ -29,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### What's Changed
 
 * Update CHANGELOG by @papac in https://github.com/bowphp/framework/pull/428
-* fix(queue): Return value must be of type Bow\Queue\QueueTask, __PHP_Incomplete_Class returned by @papac in https://github.com/bowphp/framework/pull/429
+* fix(queue): Return value must be of type Bow\\Queue\\QueueTask, __PHP_Incomplete_Class returned by @papac in https://github.com/bowphp/framework/pull/429
 
 **Full Changelog**: https://github.com/bowphp/framework/compare/5.4.12...5.4.13
 
@@ -286,7 +305,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Full Changelog**: https://github.com/bowphp/framework/compare/5.2.2...5.2.3
 
-## [Unreleased]
+## \[Unreleased\]
 
 ### Added
 
@@ -506,13 +525,13 @@ Release **5.0.2**
 
 ## 5.0.0 - 2023-05-10
 
-- [Add] Convert the project from PHP7 to PHP8
-- [Add] Multi connection for storage system
-- [Fix] Fixes migrations errors [#176](https://github.com/bowphp/framework/pull/176)
-- [Fix] Fixes the column size [#165](https://github.com/bowphp/framework/pull/165)
-- [Fix] Add the fallback on old request method [#170](https://github.com/bowphp/framework/pull/170)
-- [Fix] Define the default value on migration [#162](https://github.com/bowphp/framework/pull/162)
-- [Change] Refactoring http request [#194](https://github.com/bowphp/framework/pull/194)
-- [Add] Add ability to identify the incomming request by id [#195](https://github.com/bowphp/framework/pull/195)
-- [Remove] Remove the helpers ftp, s3
-- [Add] Add `storage_service` helper for load any storage services
+- \[Add\] Convert the project from PHP7 to PHP8
+- \[Add\] Multi connection for storage system
+- \[Fix\] Fixes migrations errors [#176](https://github.com/bowphp/framework/pull/176)
+- \[Fix\] Fixes the column size [#165](https://github.com/bowphp/framework/pull/165)
+- \[Fix\] Add the fallback on old request method [#170](https://github.com/bowphp/framework/pull/170)
+- \[Fix\] Define the default value on migration [#162](https://github.com/bowphp/framework/pull/162)
+- \[Change\] Refactoring http request [#194](https://github.com/bowphp/framework/pull/194)
+- \[Add\] Add ability to identify the incomming request by id [#195](https://github.com/bowphp/framework/pull/195)
+- \[Remove\] Remove the helpers ftp, s3
+- \[Add\] Add `storage_service` helper for load any storage services
