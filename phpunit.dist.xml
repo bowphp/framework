@@ -3,6 +3,8 @@
         <directory suffix=".php">tests/</directory>
     </testsuite>
     <php>
+        <!-- Booting requires an application key -->
+        <env name="APP_KEY" value="testing-key"/>
         <env name="MYSQL_HOSTNAME" value="127.0.0.1"/>
         <env name="MYSQL_DATABASE" value="test_db"/>
         <env name="MYSQL_USER" value="root"/>

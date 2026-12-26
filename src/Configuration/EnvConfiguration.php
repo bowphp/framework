@@ -13,7 +13,9 @@ class EnvConfiguration extends Configuration
      */
     public function create(Loader $config): void
     {
-        Env::configure($config->getPath('.env.json') ?? null);
+        // .env.json is the default format; a plain .env works too. Both are
+        // optional, and .env.json wins when a key is in both.
+        Env::configure([$config->getPath('.env.json'), $config->getPath('.env')]);
 
         $event = Env::getInstance();
 

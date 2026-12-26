@@ -316,27 +316,33 @@ U,
             exit(0);
         }
 
-        // Boot kernel and console
-        $this->kernel->withoutSession();
+        // Get the argument command
+        $command = $this->arg->getCommand();
 
-        try {
-            $this->kernel->boot();
-        } catch (Exception $exception) {
-            echo Color::red($exception->getMessage());
-            echo Color::green($exception->getTraceAsString());
+        // Booting requires APP_KEY, so the command that creates it runs
+        // without the application.
+        $generating_key = in_array($command, ['generate', 'gen']) && $this->arg->getAction() === 'key';
 
-            exit(1);
+        if (!$generating_key) {
+            // Boot kernel and console
+            $this->kernel->withoutSession();
+
+            try {
+                $this->kernel->boot();
+            } catch (Exception $exception) {
+                echo Color::red($exception->getMessage());
+                echo Color::green($exception->getTraceAsString());
+
+                exit(1);
+            }
+
+            // Run all bootstraps files
+            foreach ($this->setting->getBootstrap() as $item) {
+                include $item;
+            }
         }
 
         $this->booted = true;
-
-        // Run all bootstraps files
-        foreach ($this->setting->getBootstrap() as $item) {
-            include $item;
-        }
-
-        // Get the argument command
-        $command = $this->arg->getCommand();
 
         if ($command == 'run') {
             $command = 'launch';
