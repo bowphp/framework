@@ -15,13 +15,13 @@ Bow Framework is a lightweight PHP framework created by Franck DAKIA that emphas
 
 **Requirements:**
 
-- PHP ^8.1+
+- PHP ^8.2+
 - Composer
 - Extensions: ext-ftp, ext-openssl, ext-pcntl, ext-readline, ext-pdo
 
 **Key Highlights:**
 
-- Modern PHP 8.1+ features (union types, attributes, named arguments)
+- Modern PHP 8.2+ features (union types, attributes, named arguments)
 - Modular architecture with 20+ independent components
 - Lightweight and fast with minimal dependencies
 - Full-stack framework with everything you need
@@ -253,7 +253,7 @@ $users = Database::table('users')
 - **Logical failures**: 0 — the only remaining errors require external services (FTP server, S3 endpoint) and are skipped by default
 - **Code Style**: PSR-12 (`composer phpcs` to check, `composer phpcbf` to fix)
 - **Static analysis**: PHPStan in `require-dev` (`vendor/bin/phpstan analyse src`)
-- **PHP Version**: 8.1+ with modern features
+- **PHP Version**: 8.2+ with modern features
 
 ### Recent Improvements
 
