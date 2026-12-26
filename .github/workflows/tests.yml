@@ -10,7 +10,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        php: [8.1, 8.2, 8.3, 8.4]
+        php: [8.2, 8.3, 8.4]
         os: [ubuntu-latest]
         stability: [prefer-lowest, prefer-stable]
 
@@ -77,17 +77,6 @@ jobs:
 
       - name: Copy the php ini config
         run: sudo cp php.dist.ini php.ini
-
-      # No lcobucci/jwt release fixing PKSA-gxrx-sxdy-684f supports PHP 8.1, and
-      # Composer refuses to install an affected version. It is only reached
-      # through bowphp/policier, a dev dependency, so the PHP 8.1 job ignores
-      # this one advisory; newer PHP versions install the fixed release.
-      - name: Allow the lcobucci/jwt advisory on PHP 8.1
-        if: matrix.php == '8.1'
-        run: |
-          php -r '$c = json_decode(file_get_contents("composer.json"), true);
-            $c["config"]["policy"]["advisories"]["ignore-id"] = ["PKSA-gxrx-sxdy-684f"];
-            file_put_contents("composer.json", json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));'
 
       - name: Install dependencies
         run: sudo composer update --prefer-dist --no-interaction
